@@ -62,9 +62,9 @@
 
 **Files:** public GitHub repository `ZiadEhab2005/android-screen-mirror-web`
 
-- [ ] Scan the publish set for secrets, local config, and generated output.
-- [ ] Push source to `main`, push the static artifact to `gh-pages`, and configure GitHub Pages to serve `gh-pages`.
-- [ ] Wait for the Pages deployment to complete and confirm the site responds at the project URL.
-- [ ] Open the live URL in the PC browser.
+- [x] Scan the publish set for secrets, local config, and generated output.
+- [x] Push source to `main`, push the static artifact to `gh-pages`, and configure GitHub Pages to serve `gh-pages`.
+- [x] Wait for the Pages deployment to complete and confirm the site responds at the project URL.
+- [x] Open the live URL in the PC browser.
 
 **Verification:** Pages reports the `gh-pages` deployment, the endpoint is reachable, and the browser opens the live page.
