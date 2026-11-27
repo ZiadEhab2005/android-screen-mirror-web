@@ -1,0 +1,62 @@
+{
+  "name": "android-screen-mirror-web",
+  "version": "1.6.0",
+  "private": true,
+  "engines": {
+    "node": ">=24.18.0"
+  },
+  "scripts": {
+    "install:ci": "bash scripts/install-ci.sh",
+    "dev": "node scripts/dev.mjs",
+    "dev:next": "next dev",
+    "build": "node scripts/build.mjs",
+    "build:static": "vite build --config vite.static.config.ts",
+    "build:next": "next build",
+    "build:vercel": "next build",
+    "start": "node scripts/start.mjs",
+    "start:next": "next start",
+    "test": "vitest run --config vitest.config.ts",
+    "test:watch": "vitest --config vitest.config.ts",
+    "typecheck": "tsc --noEmit",
+    "validate:artifact": "node scripts/validate-artifact.mjs",
+    "icons": "node scripts/generate-pwa-icons.mjs",
+    "lint": "oxlint"
+  },
+  "dependencies": {
+    "@yume-chan/adb": "2.6.3",
+    "@yume-chan/adb-credential-web": "2.1.0",
+    "@yume-chan/adb-daemon-webusb": "2.3.2",
+    "@yume-chan/adb-scrcpy": "2.3.2",
+    "@yume-chan/scrcpy": "2.3.0",
+    "@yume-chan/scrcpy-decoder-webcodecs": "2.5.3",
+    "@yume-chan/stream-extra": "2.6.1",
+    "next": "16.3.3",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "1.54.2",
+    "@cloudflare/workers-types": "5.20260828.1",
+    "@types/node": "26.4.0",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "@types/w3c-web-usb": "1.0.14",
+    "@vitejs/plugin-react": "6.1.1",
+    "@vitejs/plugin-rsc": "0.5.34",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.3.3",
+    "oxlint": "1.80.0",
+    "react-server-dom-webpack": "19.2.8",
+    "typescript": "5.9.3",
+    "vinext": "0.2.1",
+    "vite": "8.2.2",
+    "vitest": "4.1.11",
+    "wrangler": "4.127.1"
+  },
+  "overrides": {
+    "postcss": "8.5.25",
+    "sharp": "0.35.3"
+  },
+  "type": "module",
+  "displayName": "Android Screen Mirror"
+}
