@@ -15,6 +15,7 @@
     "build:vercel": "next build",
     "start": "node scripts/start.mjs",
     "start:next": "next start",
+    "wireless:bridge": "node scripts/wireless-bridge.mjs",
     "test": "vitest run --config vitest.config.ts",
     "test:watch": "vitest --config vitest.config.ts",
     "typecheck": "tsc --noEmit",
@@ -30,6 +31,7 @@
     "@yume-chan/scrcpy": "2.3.0",
     "@yume-chan/scrcpy-decoder-webcodecs": "2.5.3",
     "@yume-chan/stream-extra": "2.6.1",
+    "ws": "8.21.0",
     "next": "16.3.3",
     "react": "19.2.8",
     "react-dom": "19.2.8"

@@ -80,14 +80,14 @@ export function capabilityChecks(
       label: "HTTPS / secure context",
       required: true,
       supported: capabilities.secureContext,
-      detail: "Required by WebUSB and browser clipboard permissions.",
+      detail: "Required for browser permissions and the local wireless bridge.",
     },
     {
       id: "webUsb",
       label: "WebUSB",
-      required: true,
+      required: false,
       supported: capabilities.webUsb,
-      detail: "Connects directly to the Android ADB USB interface.",
+      detail: "Optional direct USB connection. Wireless ADB uses the local PC bridge.",
     },
     {
       id: "webCodecs",
@@ -101,7 +101,7 @@ export function capabilityChecks(
       label: "Web Crypto",
       required: true,
       supported: capabilities.cryptoSubtle,
-      detail: "Stores ADB keys and verifies the bundled scrcpy server.",
+      detail: "Stores the USB ADB key and verifies the bundled scrcpy server.",
     },
     {
       id: "pointerEvents",

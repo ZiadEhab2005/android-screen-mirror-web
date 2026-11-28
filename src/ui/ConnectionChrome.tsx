@@ -9,6 +9,7 @@ import {
 import type { ControlMode } from "../input/controlMode";
 import {
   IconUsb,
+  IconWifi,
   IconGamepad,
   IconAlert,
   IconClose,
@@ -24,6 +25,7 @@ export interface ConnectionChromeProps {
   browserReady: boolean;
   missingCapabilities: readonly string[];
   selectedDevice: string;
+  usbAvailable: boolean;
   activeSerial: string;
   streaming: boolean;
   busy: boolean;
@@ -36,6 +38,7 @@ export interface ConnectionChromeProps {
   onSelectDevice(serial: string): void;
   onReconnect(serial: string): void;
   onConnect(): void;
+  onConnectWireless(): void;
   onToggleMode(): void;
   onDisconnect(serial: string): void;
   onDisconnectAll(): void;
@@ -48,6 +51,7 @@ export const ConnectionChrome = memo(function ConnectionChrome({
   browserReady,
   missingCapabilities,
   selectedDevice,
+  usbAvailable,
   activeSerial,
   streaming,
   busy,
@@ -60,6 +64,7 @@ export const ConnectionChrome = memo(function ConnectionChrome({
   onSelectDevice,
   onReconnect,
   onConnect,
+  onConnectWireless,
   onToggleMode,
   onDisconnect,
   onDisconnectAll,
@@ -112,7 +117,7 @@ export const ConnectionChrome = memo(function ConnectionChrome({
           {isOffline ? (
             <span
               className="connection-pill is-offline"
-              title="Offline mode active (cached shell & USB ADB ready)"
+              title="Offline mode active (cached app shell ready)"
             >
               <IconOffline size={14} />
               Offline
@@ -191,12 +196,23 @@ export const ConnectionChrome = memo(function ConnectionChrome({
             type="button"
             className="button primary connect-button"
             disabled={
-              transport.chooserOpen || missingCapabilities.length > 0
+              !usbAvailable || transport.chooserOpen || missingCapabilities.length > 0
             }
             onClick={onConnect}
+            title={usbAvailable ? "Connect using USB" : "WebUSB is unavailable in this browser"}
           >
             <IconUsb size={18} />
             {connected ? "Add USB device" : "Connect USB"}
+          </button>
+          <button
+            type="button"
+            className="button subtle connect-button"
+            disabled={transport.chooserOpen || missingCapabilities.length > 0 || busy}
+            onClick={onConnectWireless}
+            title="Pair or connect over Wi-Fi"
+          >
+            <IconWifi size={18} />
+            Connect Wi-Fi
           </button>
           {connected ? (
             <>

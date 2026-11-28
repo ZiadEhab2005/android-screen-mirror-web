@@ -1,23 +1,26 @@
 # Android Screen Mirror
 
 Android Screen Mirror lets you preview and control an Android phone from a
-Chromium-family browser on your PC. The hosted page connects directly to the
-phone over USB with WebUSB, ADB, and scrcpy; it does not need an Android app, a
-PC-side ADB server, an account, or a relay service.
+Chromium-family browser on your PC. It supports direct USB with WebUSB and
+wireless ADB through a small local PC bridge. It does not need an Android app,
+an account, or a cloud relay.
 
 **Live site:** <https://ziadehab2005.github.io/android-screen-mirror-web/>
 
-After the page loads, screen video and control messages stay between the browser
-and the USB-connected phone. GitHub hosts the public website and its source; it
-does not receive your phone screen through this app.
+GitHub hosts the public website and its source; it does not receive your phone
+screen. Wireless mode needs the local bridge described below. The bridge stays
+on this PC and binds only to its loopback address.
 
 ## Requirements
 
-- Desktop Chromium browser with WebUSB and WebCodecs, such as Brave, Chrome, or
-  Edge. Firefox and Safari do not provide the required WebUSB support.
-- Android phone with **Developer options → USB debugging** enabled.
-- A data-capable USB cable, and an unlocked phone to approve the first ADB
-  authorization prompt.
+- Desktop Chromium browser with WebCodecs, such as Brave, Chrome, or Edge.
+  WebUSB is optional for the direct USB mode.
+- Android phone with **Developer options** enabled.
+- For USB: **USB debugging**, a data-capable cable, and an unlocked phone to
+  approve first-time ADB authorization.
+- For wireless: Android 11 or newer, **Wireless debugging**, the PC and phone
+  on the same Wi-Fi network, Node.js 24.18 or newer, and Android Platform Tools
+  (`adb`) installed on the PC.
 - On Ubuntu, browser access can depend on your USB device permissions. If the
   phone does not appear in the browser chooser, install the Android USB rules
   and reconnect it:
@@ -27,6 +30,40 @@ does not receive your phone screen through this app.
   ```
 
 ## Connect and control
+
+### Wireless, no USB cable
+
+1. On the PC, clone this repository, install its dependencies, and start the
+   local bridge in a terminal:
+
+   ```bash
+   git clone https://github.com/ZiadEhab2005/android-screen-mirror-web.git
+   cd android-screen-mirror-web
+   npm install
+   npm run wireless:bridge
+   ```
+
+   Keep that terminal running while you use the hosted page. On Ubuntu, install
+   ADB with `sudo apt install adb` if `adb` is missing.
+2. On the phone, open **Developer options → Wireless debugging** and turn it
+   on. Confirm the phone and PC are on the same Wi-Fi network.
+3. Open the live site and choose **Connect Wi-Fi**. If Brave asks to let the
+   site access the local network, allow it so the page can reach the bridge on
+   this PC.
+4. For the first connection, on the phone choose **Pair device with pairing
+   code**. Enter its pairing port and six-digit code in the page, along with
+   the phone's IP address and the separate ADB port shown on the main Wireless
+   debugging screen. The code is temporary and is not saved.
+5. Later, enter the current phone IP and ADB port and leave the pairing fields
+   blank. Wireless debugging can choose new ports after it is toggled off and
+   on, so use the values currently shown on the phone.
+
+The PC's ADB server owns the pairing key. The bridge only accepts requests from
+the hosted app or the local development page, exposes no LAN listener, and
+supports pair, connect, and disconnect operations. Disconnect in the app when
+finished; turn Wireless debugging off on the phone if you do not need it.
+
+### USB
 
 1. Enable **Developer options** and **USB debugging** in Android settings.
 2. Close Android Studio, `adb`, scrcpy, or another browser tab if it is already
@@ -50,8 +87,14 @@ Only connect devices you own or are authorized to manage.
   phone, use a data cable, reconnect it, and check Linux USB permissions.
 - **USB interface is busy:** close native ADB/scrcpy/Android Studio and other
   browser tabs using the device, then reconnect in the app.
-- **The browser has no USB option:** use a current Chromium-family desktop
-  browser and open the site over HTTPS.
+- **The browser has no USB option:** use **Connect Wi-Fi** instead. USB needs a
+  current Chromium-family desktop browser over HTTPS.
+- **Wireless bridge unavailable:** keep `npm run wireless:bridge` running and
+  allow the browser's local-network permission for the hosted site.
+- **Wireless connection fails:** confirm both devices are on the same Wi-Fi,
+  Wireless debugging is on, the phone IP and ADB port are current, and pairing
+  fields are both filled or both blank. Pair again if the phone removed the
+  PC from its paired-device list.
 - **A video area is black:** Android does not allow screen capture of some
   protected content.
 
@@ -71,7 +114,7 @@ build and publish to update the live site.
 
 ## Source and licenses
 
-This app adapts the browser-only WebUSB/ADB/scrcpy client from
+This app adapts the browser ADB/scrcpy client from
 [OpenDroid Remote](https://github.com/hihumanzone/opendroid_remote), available
 under the MIT License. It uses [ya-webadb](https://github.com/yume-chan/ya-webadb)
 (MIT) and the bundled [scrcpy](https://github.com/Genymobile/scrcpy) server

@@ -4,8 +4,9 @@ export interface DeviceIdentitySource {
   serial: string;
   name?: string;
   model?: string;
-  vendorId: number;
-  productId: number;
+  vendorId?: number;
+  productId?: number;
+  transportType?: "usb" | "wireless";
 }
 
 export function formatDeviceLabel(
@@ -26,6 +27,7 @@ export function createDeviceDescriptor(
     label: "",
     vendorId: source.vendorId,
     productId: source.productId,
+    transportType: source.transportType,
   };
   descriptor.label = formatDeviceLabel(descriptor);
   return descriptor;

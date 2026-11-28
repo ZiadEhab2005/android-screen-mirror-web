@@ -8,8 +8,8 @@ or operating-system branches.
 
 | Capability | Required | Used for | Fallback |
 | --- | --- | --- | --- |
-| Secure context (HTTPS or localhost) | Yes | WebUSB, clipboard permission model, Web Crypto | None |
-| WebUSB (`navigator.usb`) | Yes | Direct Android ADB USB transport | None; no native/backend bridge is included |
+| Secure context (HTTPS or localhost) | Yes | Browser permissions, Web Crypto, local wireless bridge access | None |
+| WebUSB (`navigator.usb`) | No | Optional direct Android ADB USB transport | Use wireless ADB through the local PC bridge |
 | WebCodecs `VideoDecoder` | Yes | Low-latency scrcpy H.264/H.265/AV1 decoding | Codec candidates are probed individually; no non-WebCodecs video decoder |
 | WebCodecs `AudioDecoder` | For compressed audio | Opus/AAC/FLAC decoding | Auto/raw uses Web Audio PCM; unsupported compressed choices are disabled |
 | Web Audio `AudioContext` | For computer audio | Plays scrcpy raw PCM through the host | Video/control remain available; audio capture is disabled so the device is not muted without host playback |
@@ -28,12 +28,12 @@ or operating-system branches.
 
 | Host/browser family | Expected status | Notes |
 | --- | --- | --- |
-| Current Google Chrome on Windows/macOS/Linux | Supported when WebUSB is enabled | HTTPS/localhost; OS must expose the ADB USB interface |
-| Current Microsoft Edge on Windows/macOS/Linux | Supported when WebUSB is enabled | Enterprise policy can disable WebUSB |
-| Current compatible Chromium/Brave builds | Capability-dependent | Product privacy settings may disable WebUSB or WebCodecs |
+| Current Google Chrome on Windows/macOS/Linux | USB supported when WebUSB is enabled; wireless uses local bridge | HTTPS/localhost; host must expose ADB USB interface for USB or run the bridge for wireless |
+| Current Microsoft Edge on Windows/macOS/Linux | USB supported when WebUSB is enabled; wireless uses local bridge | Enterprise policy can disable WebUSB or local-network access |
+| Current compatible Chromium/Brave builds | Capability-dependent | Product privacy settings may disable WebUSB, WebCodecs, or local-network access |
 | ChromeOS Chrome | Capability-dependent | USB access and administrator policy must allow the device |
-| Firefox desktop | Unsupported | No WebUSB |
-| Safari desktop | Unsupported | No WebUSB |
+| Firefox desktop | Unsupported | Required WebCodecs and local bridge WebSocket behavior are not supported by this app |
+| Safari desktop | Unsupported | Required browser APIs and local bridge access are not supported by this app |
 | Mobile browsers | Unsupported host | The product is designed for a desktop/laptop input host |
 
 The in-app Debug panel is authoritative for a particular browser build and
@@ -43,7 +43,8 @@ policy configuration.
 
 | Android capability | Requirement/behavior |
 | --- | --- |
-| ADB over USB | Required; USB debugging must be enabled and authorized |
+| ADB over USB | Optional; USB debugging must be enabled and authorized |
+| ADB over Wi-Fi | Android 11+; Wireless debugging enabled, one-time pairing, and same Wi-Fi as the PC |
 | ADB authorization reuse | Android must retain the host public key; Android Screen Mirror retains/migrates the matching browser private key without rotating it |
 | Stable identity | USB serial when exposed; otherwise a collision-free browser-session ID is upgraded to `ro.serialno`/`ro.boot.serialno` after ADB authentication |
 | Root | Not required |

@@ -21,24 +21,24 @@ const PENDING_PRESENTATION: Record<
   Omit<PendingConnectionPresentation, "stage">
 > = {
   authorizing: {
-    headline: "Waiting for USB debugging approval",
+    headline: "Waiting for Android debugging approval",
     description:
-      "Unlock each listed Android device if it asks for approval. The saved browser ADB identity is reused automatically.",
+      "Unlock the Android device if it asks for approval. The saved ADB identity is reused automatically.",
   },
   authenticating: {
-    headline: "Verifying saved USB debugging authorization",
+    headline: "Verifying saved Android debugging authorization",
     description:
       "Checking the device with the previously saved ADB identity. Already-trusted devices continue automatically without a popup.",
   },
   reconnecting: {
-    headline: "Waiting for USB reconnect",
+    headline: "Waiting for Android reconnect",
     description:
-      "Reconnect the cable and keep USB debugging enabled. The trusted ADB identity and prior stream choice are retained.",
+      "Keep Android debugging enabled and restore the connection. The trusted ADB identity and prior stream choice are retained.",
   },
   connecting: {
-    headline: "Connecting Android over USB",
+    headline: "Connecting to Android",
     description:
-      "Opening the USB interface asynchronously. The rest of the app remains usable.",
+      "Opening the ADB connection. The rest of the app remains usable.",
   },
 };
 
@@ -64,9 +64,9 @@ export function pendingDeviceLabel(stage: PendingConnectionStage): string {
     case "authenticating":
       return "Checking saved ADB identity";
     case "reconnecting":
-      return "Cable disconnected · reconnecting automatically";
+      return "Reconnecting automatically";
     case "connecting":
-      return "Opening USB interface";
+      return "Connecting over ADB";
   }
 }
 
@@ -91,7 +91,7 @@ export function connectionPhaseLabel({
     case "authenticating":
       return "Verifying saved ADB trust";
     case "reconnecting":
-      return "Waiting for USB reconnect";
+      return "Waiting for Android reconnect";
     case "connecting":
       return "Connecting";
     case undefined:

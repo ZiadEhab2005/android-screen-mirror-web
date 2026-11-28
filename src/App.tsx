@@ -10,8 +10,10 @@ import {
 
 import {
   type AdbTransportSnapshot,
-  WebUsbAdbTransport,
+  type ConnectedAdbDevice,
 } from "./adb/WebUsbAdbTransport";
+import { CombinedAdbTransport } from "./adb/CombinedAdbTransport";
+import type { ConnectWirelesslyInput } from "./adb/WirelessBridgeClient";
 import {
   type BrowserCapabilities,
   capabilityChecks,
@@ -74,6 +76,7 @@ import { MappingPanel } from "./ui/MappingPanel";
 import { ProfilePanel } from "./ui/ProfilePanel";
 import { StageStatusBar } from "./ui/StageStatusBar";
 import { StreamPanel } from "./ui/StreamPanel";
+import { WirelessConnectDialog } from "./ui/WirelessConnectDialog";
 import { VideoStage } from "./ui/VideoStage";
 import {
   WorkspaceTabs,
@@ -146,7 +149,7 @@ function safeFilename(value: string): string {
 export default function App() {
   const pwa = usePwa();
   const [diagnostics] = useState(() => new Diagnostics());
-  const [transport] = useState(() => new WebUsbAdbTransport(diagnostics));
+  const [transport] = useState(() => new CombinedAdbTransport(diagnostics));
   const [session] = useState(() => new ScrcpySession(diagnostics));
   const [repository] = useState(() => new ProfileRepository(diagnostics));
   const [settingsRepository] = useState(
@@ -217,6 +220,7 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [remoteClipboard, setRemoteClipboard] = useState("");
   const [notice, setNotice] = useState<string>();
+  const [wirelessDialogOpen, setWirelessDialogOpen] = useState(false);
 
   const profileReady = Boolean(profile);
   const checks = useMemo(() => capabilityChecks(browser), [browser]);
@@ -1425,10 +1429,8 @@ export default function App() {
   );
 
   const runConnection = async (
-    operation: () => ReturnType<
-      WebUsbAdbTransport["requestAndConnect"]
-    >,
-  ) => {
+    operation: () => Promise<ConnectedAdbDevice | undefined>,
+  ): Promise<boolean> => {
     void session.unlockAudio().catch((error) => {
       diagnostics.debug(
         "audio",
@@ -1440,19 +1442,47 @@ export default function App() {
     if (missing.length > 0) {
       setPanel("diagnostics");
       showNotice("This browser is missing a required capability.");
-      return;
+      return false;
     }
     try {
       const device = await operation();
-      if (!device) return;
+      if (!device) return false;
       setSelectedDevice(device.descriptor.serial);
       await activateDevice(device.descriptor.serial);
+      return true;
     } catch (error) {
       if (error instanceof Error && error.name === "ConnectionCancelledError") {
-        return;
+        return false;
       }
       showNotice(`Connection failed: ${errorText(error)}`);
       setPanel("diagnostics");
+      return false;
+    }
+  };
+
+  const connectWirelessly = async (
+    input: ConnectWirelesslyInput,
+  ): Promise<string | undefined> => {
+    void session.unlockAudio().catch((error) => {
+      diagnostics.debug(
+        "audio",
+        "audio-unlock-deferred",
+        "Computer audio will request activation again after connection.",
+        error,
+      );
+    });
+    if (missing.length > 0) {
+      return "This browser is missing a required capability. Open Diagnostics for details.";
+    }
+    try {
+      const device = await transport.connectWirelessly(input);
+      setSelectedDevice(device.descriptor.serial);
+      await activateDevice(device.descriptor.serial);
+      return undefined;
+    } catch (error) {
+      const message = errorText(error);
+      showNotice(`Wireless connection failed: ${message}`);
+      return message;
     }
   };
 
@@ -1896,6 +1926,7 @@ export default function App() {
         browserReady={browserReady}
         missingCapabilities={missing.map((item) => item.label)}
         selectedDevice={selectedDevice}
+        usbAvailable={browser.webUsb}
         activeSerial={activeSerial}
         streaming={streaming}
         busy={busy}
@@ -1907,11 +1938,12 @@ export default function App() {
         onApplyUpdate={() => pwa.applyUpdate()}
         onSelectDevice={chooseDevice}
         onReconnect={(serial) =>
-          void runConnection(() => transport.connectAuthorized(serial))
+          void runConnection(() => transport.reconnect(serial))
         }
         onConnect={() =>
           void runConnection(() => transport.requestAndConnect())
         }
+        onConnectWireless={() => setWirelessDialogOpen(true)}
         onToggleMode={toggleControlMode}
         onDisconnect={(serial) => void disconnect(serial)}
         onDisconnectAll={() => void disconnectAll()}
@@ -2120,6 +2152,12 @@ export default function App() {
         <div className="toast" role="status">
           {notice}
         </div>
+      ) : null}
+      {wirelessDialogOpen ? (
+        <WirelessConnectDialog
+          onClose={() => setWirelessDialogOpen(false)}
+          onConnect={connectWirelessly}
+        />
       ) : null}
     </main>
   );

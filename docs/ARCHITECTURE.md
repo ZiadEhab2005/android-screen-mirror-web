@@ -26,12 +26,22 @@ stateDiagram-v2
   ADBAuth --> Idle: denied / timeout / cancel
 ```
 
-`WebUsbAdbTransport` owns a map of ADB connections keyed by stable device
-serial. Each serial has its own in-flight Promise, cancellation token, timeout,
-status, USB cleanup, and disconnection observer. Connecting or cancelling one
-device cannot supersede or close another. `AdbAuthentication` owns the protocol
-handshake and its two timeouts; USB enumeration and presentation do not
-duplicate that logic.
+`CombinedAdbTransport` presents USB and wireless ADB through one device list
+while `WebUsbAdbTransport` and `WirelessAdbTransport` own their connections
+separately. Each serial has its own in-flight Promise, cancellation token,
+status, and disconnect cleanup. Disconnecting a wireless phone does not close
+USB handles. USB uses the browser's WebUSB ADB transport; wireless uses the
+PC's ADB server through the loopback-only Node bridge. `AdbAuthentication`
+continues to own the USB protocol handshake and credential reuse.
+
+Wireless pairing starts only after a user submits the connection form. The
+browser sends the temporary pairing code to the loopback helper, which invokes
+only the fixed `adb pair`, `adb connect`, or `adb disconnect` commands. The
+helper validates private IPv4 addresses and ports, checks the hosted page's
+Origin and its own Host, and exposes no LAN listener. For ADB Server traffic,
+the browser WebSocket adapter connects only to the helper; the helper relays
+bytes to `127.0.0.1:5037`. The PC's ADB server owns wireless pairing keys, and
+the app never persists or logs the pairing code.
 
 The upstream WebUSB device observer updates the authorized-device inventory on
 physical attach/remove events. A physical loss creates a reconnect intent for

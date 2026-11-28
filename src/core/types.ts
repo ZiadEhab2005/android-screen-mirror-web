@@ -13,8 +13,9 @@ export interface DeviceDescriptor {
   name: string;
   model?: string;
   label: string;
-  vendorId: number;
-  productId: number;
+  vendorId?: number;
+  productId?: number;
+  transportType?: "usb" | "wireless";
 }
 
 export interface Size {

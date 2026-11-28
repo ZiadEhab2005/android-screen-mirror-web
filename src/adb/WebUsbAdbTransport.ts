@@ -28,7 +28,8 @@ import {
 
 export interface ConnectedAdbDevice {
   adb: Adb;
-  usbDevice: AdbDaemonWebUsbDevice;
+  usbDevice?: AdbDaemonWebUsbDevice;
+  transportType: "usb" | "wireless";
   descriptor: DeviceDescriptor;
 }
 
@@ -101,6 +102,7 @@ function descriptorOf(
     model,
     vendorId: device.raw.vendorId,
     productId: device.raw.productId,
+    transportType: "usb",
   });
 }
 
@@ -434,7 +436,7 @@ export class WebUsbAdbTransport {
       );
     }
     try {
-      if (current.usbDevice.raw.opened) {
+      if (current.usbDevice?.raw.opened) {
         await current.usbDevice.raw.close();
       }
     } catch {
@@ -681,6 +683,7 @@ export class WebUsbAdbTransport {
       const connected: ConnectedAdbDevice = {
         adb,
         usbDevice: currentDevice,
+        transportType: "usb",
         descriptor: connectedDescriptor,
       };
       const duplicate = this.#connections.get(resolvedSerial);
@@ -1005,7 +1008,7 @@ export class WebUsbAdbTransport {
       `${descriptor?.label ?? serial} disconnected from USB.`,
       error,
     );
-    if (this.#autoReconnect && current && descriptor) {
+    if (this.#autoReconnect && current?.usbDevice && descriptor) {
       const intent: ReconnectIntent = {
         serial,
         descriptor,

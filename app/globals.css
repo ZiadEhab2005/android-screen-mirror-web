@@ -1444,6 +1444,147 @@ a:hover {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.wireless-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.wireless-dialog {
+  width: min(100%, 600px);
+  max-height: min(92vh, 840px);
+  overflow-y: auto;
+  padding: 22px;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--line-bright);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.wireless-dialog-header,
+.wireless-dialog-heading,
+.wireless-dialog-actions {
+  display: flex;
+  align-items: center;
+}
+
+.wireless-dialog-header,
+.wireless-dialog-actions {
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.wireless-dialog-heading {
+  gap: var(--space-3);
+}
+
+.wireless-dialog-heading h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.wireless-dialog-heading p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.wireless-dialog-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  background: var(--accent-subtle);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-md);
+}
+
+.wireless-dialog-help {
+  margin: 18px 0;
+  padding: 14px 16px;
+  color: var(--muted);
+  background: var(--surface-1);
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.wireless-dialog-help ol {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.wireless-dialog-help li + li {
+  margin-top: 6px;
+}
+
+.wireless-dialog-help p {
+  margin: 12px 0 0;
+}
+
+.wireless-dialog-help strong {
+  color: var(--ink);
+}
+
+.wireless-dialog-help code {
+  padding: 2px 5px;
+  color: var(--accent-strong);
+  background: var(--surface-3);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.wireless-dialog-form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.wireless-dialog .field span small {
+  color: var(--muted);
+  font-weight: 450;
+}
+
+.wireless-dialog-error {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--danger);
+  background: var(--danger-subtle);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+}
+
+.wireless-dialog-actions {
+  justify-content: flex-end;
+  padding-top: var(--space-1);
+}
+
+@media (max-width: 560px) {
+  .wireless-dialog-backdrop {
+    place-items: end center;
+    padding: 8px;
+  }
+
+  .wireless-dialog {
+    max-height: 95vh;
+    padding: 16px;
+  }
+
+  .wireless-dialog .field-grid.two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .range-field {
   display: flex;
   flex-direction: column;
