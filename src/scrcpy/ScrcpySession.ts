@@ -188,6 +188,17 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+function isUnsupportedDecoderConfiguration(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) return false;
+  const name = "name" in error ? error.name : undefined;
+  const message = "message" in error ? error.message : undefined;
+  return (
+    name === "OperationError" &&
+    typeof message === "string" &&
+    /unsupported configuration/i.test(message)
+  );
+}
+
 export function resolveAudioCodec(
   requested: StreamQuality["audio"]["codec"],
   support: BrowserAudioCodecSupport,
@@ -452,68 +463,100 @@ export class ScrcpySession {
     let lastError: unknown;
     for (const [index, attempt] of attempts.entries()) {
       const { candidate } = attempt;
-      // A failed streaming process may execute scrcpy's cleanup handler and
-      // remove the server file. Re-verify the deployment before every retry.
-      await this.#ensureServer(adb);
-      this.#setSnapshot({
-        ...this.#snapshot,
-        phase: "starting",
-        message: `Starting ${candidate.reason} over ${attempt.tunnelLabel} (${index + 1}/${attempts.length})…`,
-        error: undefined,
-      });
-      this.#diagnostics.info(
-        "scrcpy",
-        "start-attempt",
-        `Starting scrcpy with ${candidate.reason} over ${attempt.tunnelLabel}.`,
-        {
-          candidate,
-          audioCodec,
-          displayId,
-          quality,
-          tunnelForward: attempt.tunnelForward,
-          tunnelLabel: attempt.tunnelLabel,
-          attempt: index + 1,
-          attemptCount: attempts.length,
-        },
-      );
-      try {
-        await this.#startCandidate(
-          adb,
-          canvas,
-          quality,
-          candidate,
-          audioCodec,
-          displayId,
-          attempt.tunnelForward,
-          attempt.tunnelLabel,
-        );
-        return;
-      } catch (error) {
-        lastError = error;
-        if (error instanceof UhidMouseStartupError) {
-          // A rejected UHID_CREATE may terminate scrcpy's controller thread.
-          // Retry this media choice in a fresh process with mouse disabled.
-          attempts.splice(index + 1, 0, attempt);
-        }
-        this.#diagnostics.warn(
+      let hardwareAcceleration = quality.hardwareAcceleration;
+      let usedDecoderFallback = false;
+      while (true) {
+        // A failed streaming process may execute scrcpy's cleanup handler and
+        // remove the server file. Re-verify the deployment before every retry.
+        await this.#ensureServer(adb);
+        const attemptQuality =
+          hardwareAcceleration === quality.hardwareAcceleration
+            ? quality
+            : { ...quality, hardwareAcceleration };
+        this.#setSnapshot({
+          ...this.#snapshot,
+          phase: "starting",
+          message: `Starting ${candidate.reason} over ${attempt.tunnelLabel} (${index + 1}/${attempts.length})…`,
+          error: undefined,
+        });
+        this.#diagnostics.info(
           "scrcpy",
-          "start-attempt-failed",
-          `scrcpy startup failed for ${candidate.reason} over ${attempt.tunnelLabel}; trying the next negotiated option.`,
+          "start-attempt",
+          `Starting scrcpy with ${candidate.reason} over ${attempt.tunnelLabel}.`,
           {
-            error,
-            serverOutput:
-              error instanceof AdbScrcpyExitedError ? error.output : undefined,
             candidate,
+            audioCodec,
             displayId,
+            quality: attemptQuality,
             tunnelForward: attempt.tunnelForward,
             tunnelLabel: attempt.tunnelLabel,
+            attempt: index + 1,
+            attemptCount: attempts.length,
+            decoderFallback: usedDecoderFallback,
           },
         );
-        await this.#cleanupCandidate();
-        this.#invalidateServer(
-          adb,
-          "The previous startup process may have removed the server file.",
-        );
+        try {
+          await this.#startCandidate(
+            adb,
+            canvas,
+            attemptQuality,
+            candidate,
+            audioCodec,
+            displayId,
+            attempt.tunnelForward,
+            attempt.tunnelLabel,
+          );
+          return;
+        } catch (error) {
+          lastError = error;
+          this.#diagnostics.warn(
+            "scrcpy",
+            "start-attempt-failed",
+            `scrcpy startup failed for ${candidate.reason} over ${attempt.tunnelLabel}; trying the next negotiated option.`,
+            {
+              error,
+              serverOutput:
+                error instanceof AdbScrcpyExitedError ? error.output : undefined,
+              candidate,
+              displayId,
+              tunnelForward: attempt.tunnelForward,
+              tunnelLabel: attempt.tunnelLabel,
+              hardwareAcceleration,
+            },
+          );
+          await this.#cleanupCandidate();
+          this.#invalidateServer(
+            adb,
+            "The previous startup process may have removed the server file.",
+          );
+
+          if (
+            !usedDecoderFallback &&
+            hardwareAcceleration !== "no-preference" &&
+            isUnsupportedDecoderConfiguration(error)
+          ) {
+            usedDecoderFallback = true;
+            hardwareAcceleration = "no-preference";
+            this.#diagnostics.warn(
+              "codec",
+              "decoder-configuration-fallback",
+              "The browser rejected the requested video decoder configuration. Retrying with its default hardware/software choice.",
+              {
+                requestedHardwareAcceleration: quality.hardwareAcceleration,
+                fallbackHardwareAcceleration: hardwareAcceleration,
+                codec: candidate.codec,
+                error,
+              },
+            );
+            continue;
+          }
+          if (error instanceof UhidMouseStartupError) {
+            // A rejected UHID_CREATE may terminate scrcpy's controller thread.
+            // Retry this media choice in a fresh process with mouse disabled.
+            attempts.splice(index + 1, 0, attempt);
+          }
+          break;
+        }
       }
     }
     const message = errorMessage(lastError);
