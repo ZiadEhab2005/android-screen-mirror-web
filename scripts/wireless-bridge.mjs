@@ -15,7 +15,6 @@ const MAX_CONTROL_BYTES = 4096;
 const MAX_ADB_BYTES = 8 * 1024 * 1024;
 const ADB_TIMEOUT_MS = 30_000;
 const ALLOWED_ORIGINS = new Set([
-  "https://ziadehab2005.github.io",
   "http://localhost:5173",
   "http://127.0.0.1:5173",
   "http://localhost:4173",

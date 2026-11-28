@@ -1,8 +1,8 @@
 # Architecture and lifecycle
 
-Android Screen Mirror is a single client-side application. The hosted and static
-builds execute the same `src/App.tsx` and core modules; no application logic
-runs on a remote service.
+Android Screen Mirror is a local-only client-side application. Its static build
+executes `src/App.tsx` and the core modules in the PC browser; no application
+logic or phone screen runs on a remote service.
 
 ## Connection and active-session lifecycle
 
@@ -37,7 +37,7 @@ continues to own the USB protocol handshake and credential reuse.
 Wireless pairing starts only after a user submits the connection form. The
 browser sends the temporary pairing code to the loopback helper, which invokes
 only the fixed `adb pair`, `adb connect`, or `adb disconnect` commands. The
-helper validates private IPv4 addresses and ports, checks the hosted page's
+helper validates private IPv4 addresses and ports, checks the local page's
 Origin and its own Host, and exposes no LAN listener. For ADB Server traffic,
 the browser WebSocket adapter connects only to the helper; the helper relays
 bytes to `127.0.0.1:5037`. The PC's ADB server owns wireless pairing keys, and

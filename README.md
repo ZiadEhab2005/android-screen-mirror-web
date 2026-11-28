@@ -1,15 +1,13 @@
 # Android Screen Mirror
 
-Android Screen Mirror lets you preview and control an Android phone from a
-Chromium-family browser on your PC. It supports direct USB with WebUSB and
-wireless ADB through a small local PC bridge. It does not need an Android app,
-an account, or a cloud relay.
+Android Screen Mirror is a local-only web app for previewing and controlling an
+Android phone from a Chromium-family browser on your PC. It supports direct USB
+with WebUSB and wireless ADB through a small local PC bridge. It does not need
+an Android app, account, or cloud relay.
 
-**Live site:** <https://ziadehab2005.github.io/android-screen-mirror-web/>
-
-GitHub hosts the public website and its source; it does not receive your phone
-screen. Wireless mode needs the local bridge described below. The bridge stays
-on this PC and binds only to its loopback address.
+The app runs at `http://127.0.0.1:4173`; it is not hosted as a public website.
+GitHub contains the source code only. The phone screen stays in this PC's
+browser. The wireless bridge also stays on this PC and binds only to loopback.
 
 ## Requirements
 
@@ -34,22 +32,23 @@ on this PC and binds only to its loopback address.
 ### Wireless, no USB cable
 
 1. On the PC, clone this repository, install its dependencies, and start the
-   local bridge in a terminal:
+   local app in a terminal:
 
    ```bash
    git clone https://github.com/ZiadEhab2005/android-screen-mirror-web.git
    cd android-screen-mirror-web
    npm install
-   npm run wireless:bridge
+   npm run local:static
    ```
 
-   Keep that terminal running while you use the hosted page. On Ubuntu, install
-   ADB with `sudo apt install adb` if `adb` is missing.
+   Keep it running. In a second terminal in the repository, start
+   `npm run wireless:bridge`. On Ubuntu, install ADB with
+   `sudo apt install adb` if `adb` is missing.
 2. On the phone, open **Developer options → Wireless debugging** and turn it
    on. Confirm the phone and PC are on the same Wi-Fi network.
-3. Open the live site and choose **Connect Wi-Fi**. If Brave asks to let the
-   site access the local network, allow it so the page can reach the bridge on
-   this PC.
+3. Open `http://127.0.0.1:4173` and choose **Connect Wi-Fi**. If Brave asks to
+   let the site access the local network, allow it so the page can reach the
+   bridge on this PC.
 4. For the first connection, on the phone choose **Pair device with pairing
    code**. Enter its pairing port and six-digit code in the page, along with
    the phone's IP address and the separate ADB port shown on the main Wireless
@@ -68,8 +67,8 @@ finished; turn Wireless debugging off on the phone if you do not need it.
 1. Enable **Developer options** and **USB debugging** in Android settings.
 2. Close Android Studio, `adb`, scrcpy, or another browser tab if it is already
    using the phone's USB connection.
-3. Connect the phone to this PC, unlock it, and open the live site in Brave,
-   Chrome, or Edge.
+3. Connect the phone to this PC, unlock it, and open `http://127.0.0.1:4173` in
+   Brave, Chrome, or Edge.
 4. Choose **Connect USB** and select your phone in the browser's device chooser.
 5. Approve **Allow USB debugging?** on the phone. You can choose **Always allow
    from this computer** to avoid repeating the prompt for this browser profile.
@@ -94,9 +93,9 @@ Only connect devices you own or are authorized to manage.
 - **USB interface is busy:** close native ADB/scrcpy/Android Studio and other
   browser tabs using the device, then reconnect in the app.
 - **The browser has no USB option:** use **Connect Wi-Fi** instead. USB needs a
-  current Chromium-family desktop browser over HTTPS.
+  current Chromium-family desktop browser over HTTPS or localhost.
 - **Wireless bridge unavailable:** keep `npm run wireless:bridge` running and
-  allow the browser's local-network permission for the hosted site.
+  allow the browser's local-network permission for the local page.
 - **Wireless connection fails:** confirm both devices are on the same Wi-Fi,
   Wireless debugging is on, the phone IP and ADB port are current, and pairing
   fields are both filled or both blank. Pair again if the phone removed the
@@ -106,17 +105,17 @@ Only connect devices you own or are authorized to manage.
 
 ## Local development
 
-Requires Node.js 24.18 or newer and npm:
+Requires Node.js 24.18 or newer and npm. From the repository directory, run:
 
 ```bash
 npm install
-npm run typecheck
-npm run build:static
+npm run local:static
 ```
 
-The static site is written to `dist-static/`. GitHub Pages serves the built
-files from the `gh-pages` branch; source changes on `main` need a new static
-build and publish to update the live site.
+This builds the app and starts a local-only server at
+`http://127.0.0.1:4173`. Keep the terminal open while using the app; press
+`Ctrl+C` to stop it. The server binds to loopback and is not reachable from
+other computers on your network or the internet.
 
 ## Source and licenses
 
