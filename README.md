@@ -77,6 +77,12 @@ finished; turn Wireless debugging off on the phone if you do not need it.
    dock provide Android back/home/recents, clipboard, rotation, and other
    actions. Press **Esc** to leave mouse pointer lock.
 
+New installs start with the **Low latency** stream preset (1280-pixel maximum,
+4 Mbps, 60 fps, hardware decoding preferred, and a 30 ms audio buffer). Change
+the preset in **Stream** settings if you prefer higher resolution. The default
+mouse mode uses raw UHID input when the phone supports it; touchscreen tap and
+drag remain available as a compatibility mode.
+
 USB debugging gives this PC ADB access to your phone. Disconnect when finished
 and turn USB debugging off in Android settings if you do not need it enabled.
 Only connect devices you own or are authorized to manage.

@@ -115,13 +115,14 @@ export interface StreamQuality {
 }
 
 export const DEFAULT_STREAM_QUALITY: StreamQuality = {
-  maxSize: 1920,
-  bitRate: 8_000_000,
+  maxSize: 1280,
+  bitRate: 4_000_000,
   maxFps: 60,
+  iFrameInterval: 1,
   codec: "auto",
   captureOrientation: "auto",
   renderer: "auto",
-  hardwareAcceleration: "no-preference",
+  hardwareAcceleration: "prefer-hardware",
   tunnel: "auto",
   downsizeOnError: true,
   powerOn: true,
@@ -138,8 +139,8 @@ export const DEFAULT_STREAM_QUALITY: StreamQuality = {
     duplicateOnDevice: false,
     volume: 1,
     codec: "auto",
-    bitRate: 128_000,
-    bufferMs: 60,
+    bitRate: 96_000,
+    bufferMs: 30,
   },
 };
 
